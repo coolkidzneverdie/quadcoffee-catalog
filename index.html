@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>쿼드커피 상품 카탈로그</title>
+<meta name="description" content="쿼드커피 가맹점 홍보물 카탈로그 - 배너, 포스터, 메뉴판, 포맥스, 유니폼">
+<style>
+  :root { --yellow:#FFD108; --dark:#3e3a39; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif; color:var(--dark); background:#fff; line-height:1.5; }
+
+  /* 히어로 */
+  .hero { background:var(--yellow); text-align:center; padding:56px 20px 48px; }
+  .hero small { display:inline-block; background:var(--dark); color:var(--yellow); font-size:12px; font-weight:700; letter-spacing:2px; padding:4px 12px; border-radius:20px; margin-bottom:16px; }
+  .hero h1 { font-size:clamp(26px,5vw,42px); font-weight:800; line-height:1.25; }
+  .hero p { margin-top:12px; font-size:clamp(14px,2.4vw,17px); opacity:.85; }
+
+  /* 카테고리 탭 */
+  .tabs { position:sticky; top:0; z-index:10; background:#fff; border-bottom:1px solid #eee; display:flex; justify-content:center; gap:8px; padding:12px; flex-wrap:wrap; }
+  .tab { border:2px solid var(--dark); background:#fff; color:var(--dark); font:inherit; font-weight:700; font-size:14px; padding:8px 18px; border-radius:30px; cursor:pointer; white-space:nowrap; }
+  .tab:hover { background:#fff6c7; }
+  .tab.on { background:var(--dark); color:var(--yellow); }
+
+  /* 상품 2열 그리드 */
+  .wrap { max-width:960px; margin:0 auto; padding:32px 16px 20px; min-height:60vh; }
+  .grid { display:grid; grid-template-columns:repeat(2,1fr); gap:20px 16px; }
+  .card { background:#fff; border:1px solid #eee; border-radius:14px; overflow:hidden; display:flex; flex-direction:column; transition:transform .2s, box-shadow .2s; }
+  .card:hover { transform:translateY(-4px); box-shadow:0 10px 24px rgba(62,58,57,.12); }
+  .card.hide { display:none; }
+  .empty-state { display:none; text-align:center; color:#a9a4a2; font-weight:700; padding:80px 0; }
+  .empty-state.show { display:block; }
+
+  /* 상품 사진 (600x600 투명 배경 WebP) */
+  .photo { aspect-ratio:1/1; background:#f3f0e6; }
+  .photo img { display:block; width:100%; height:100%; object-fit:contain; }
+  .card[data-detail] .photo { cursor:pointer; }
+
+  .info { padding:14px 14px 18px; display:flex; flex-direction:column; gap:6px; flex:1; }
+  .cat { font-size:11px; font-weight:800; color:var(--dark); background:var(--yellow); align-self:flex-start; padding:2px 10px; border-radius:20px; }
+  .info h3 { font-size:clamp(14px,2.6vw,17px); font-weight:700; flex:1; }
+  .price { font-size:clamp(15px,2.8vw,18px); font-weight:800; }
+  .btn { display:block; width:100%; border:0; cursor:pointer; font-family:inherit; text-align:center; background:var(--dark); color:var(--yellow); font-weight:700; font-size:14px; padding:10px 0; border-radius:8px; margin-top:6px; }
+  .btn:hover { background:var(--yellow); color:var(--dark); }
+
+  /* 상세 보기 팝업 */
+  .modal { position:fixed; inset:0; z-index:100; background:rgba(62,58,57,.75); display:none; align-items:center; justify-content:center; padding:16px; }
+  .modal.open { display:flex; }
+  .sheet { background:#fff; width:100%; max-width:800px; max-height:92vh; border-radius:16px; overflow:hidden; display:flex; flex-direction:column; }
+  .sheet-head { background:var(--yellow); padding:14px 16px 14px 20px; display:flex; align-items:center; gap:12px; }
+  .sheet-head .t { flex:1; min-width:0; }
+  .sheet-head .t small { font-size:11px; font-weight:800; opacity:.7; }
+  .sheet-head .t h2 { font-size:clamp(16px,3.4vw,20px); font-weight:800; line-height:1.3; }
+  .sheet-head .t p { font-size:14px; font-weight:700; }
+  .close { flex:none; width:38px; height:38px; border:0; border-radius:50%; background:var(--dark); color:var(--yellow); font-size:20px; line-height:1; cursor:pointer; }
+  .sheet-body { overflow-y:auto; background:#fff; }
+  .sheet-body img { display:block; width:100%; height:auto; }
+  .sheet-body .empty { padding:60px 20px; text-align:center; color:#a9a4a2; font-weight:700; }
+
+  footer { background:var(--dark); color:var(--yellow); text-align:center; font-size:clamp(15px,3vw,18px); font-weight:800; padding:32px 20px; margin-top:36px; }
+
+  @media (min-width:700px){ .grid{ gap:28px 24px; } .info{ padding:18px 18px 22px; } }
+  @media (max-width:699px){
+    .tabs { flex-wrap:nowrap; overflow-x:auto; justify-content:flex-start; scrollbar-width:none; }
+    .tabs::-webkit-scrollbar { display:none; }
+    .tab { flex:none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 히어로 -->
+<header class="hero">
+  <small>CATALOG 2027</small>
+  <h1>쿼드커피 상품 카탈로그</h1>
+  <p>가맹점 홍보물을 한눈에 확인하세요</p>
+</header>
+
+<!-- 카테고리 탭 : data-cat 값이 상품의 data-cat 과 같아야 합니다 -->
+<nav class="tabs">
+  <button class="tab on" data-cat="all">전체</button>
+  <button class="tab" data-cat="banner">배너</button>
+  <button class="tab" data-cat="poster">포스터</button>
+  <button class="tab" data-cat="menu">메뉴판</button>
+  <button class="tab" data-cat="foamex">포맥스</button>
+  <button class="tab" data-cat="uniform">유니폼</button>
+  <button class="tab" data-cat="etc">기타</button>
+</nav>
+
+<!-- 상품 목록 -->
+<main class="wrap">
+  <div class="grid">
+
+    <!-- ▼ 배너 -->
+    <article class="card" data-cat="banner">
+      <div class="photo"><img src="images/banner/banner-01.webp" alt="1리터 쿼드사이즈" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">배너</span>
+        <h3>1리터 쿼드사이즈</h3>
+      </div>
+    </article>
+    <article class="card" data-cat="banner">
+      <div class="photo"><img src="images/banner/banner-02.webp" alt="아메리카노 배너 01" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">배너</span>
+        <h3>아메리카노 배너 01</h3>
+      </div>
+    </article>
+    <article class="card" data-cat="banner">
+      <div class="photo"><img src="images/banner/banner-03.webp" alt="아메리카노 배너 01-1" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">배너</span>
+        <h3>아메리카노 배너 01-1</h3>
+      </div>
+    </article>
+    <article class="card" data-cat="banner">
+      <div class="photo"><img src="images/banner/banner-04.webp" alt="아메리카노 배너 02" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">배너</span>
+        <h3>아메리카노 배너 02</h3>
+      </div>
+    </article>
+    <article class="card" data-cat="banner">
+      <div class="photo"><img src="images/banner/banner-05.webp" alt="일반 배너 01" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">배너</span>
+        <h3>일반 배너 01</h3>
+      </div>
+    </article>
+    <article class="card" data-cat="banner">
+      <div class="photo"><img src="images/banner/banner-06.webp" alt="일반 배너 01-1" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">배너</span>
+        <h3>일반 배너 01-1</h3>
+      </div>
+    </article>
+    <article class="card" data-cat="banner">
+      <div class="photo"><img src="images/banner/banner-07.webp" alt="시그니처 반반" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">배너</span>
+        <h3>시그니처 반반</h3>
+      </div>
+    </article>
+    <article class="card" data-cat="banner">
+      <div class="photo"><img src="images/banner/banner-08.webp" alt="크로플" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">배너</span>
+        <h3>크로플</h3>
+      </div>
+    </article>
+    <article class="card" data-cat="banner">
+      <div class="photo"><img src="images/banner/banner-09.webp" alt="크로플 02" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">배너</span>
+        <h3>크로플 02</h3>
+      </div>
+    </article>
+    <article class="card" data-cat="banner">
+      <div class="photo"><img src="images/banner/banner-10.webp" alt="2분할 크로플 · 숏라떼" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">배너</span>
+        <h3>2분할 크로플 · 숏라떼</h3>
+      </div>
+    </article>
+    <article class="card" data-cat="banner">
+      <div class="photo"><img src="images/banner/banner-11.webp" alt="쫀득 디저트 모음" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">배너</span>
+        <h3>쫀득 디저트 모음</h3>
+      </div>
+    </article>
+
+    <!-- ▼ 포스터 -->
+    <article class="card" data-cat="poster" data-detail="images/poster/poster-01-detail.jpg">
+      <div class="photo"><img src="images/poster/poster-01.webp" alt="27 겨울차" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">포스터</span>
+        <h3>27 겨울차</h3>
+        <button class="btn" type="button">자세히 보기</button>
+      </div>
+    </article>
+    <article class="card" data-cat="poster" data-detail="images/poster/poster-02-detail.jpg">
+      <div class="photo"><img src="images/poster/poster-02.webp" alt="27 디카페인" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">포스터</span>
+        <h3>27 디카페인</h3>
+        <button class="btn" type="button">자세히 보기</button>
+      </div>
+    </article>
+    <article class="card" data-cat="poster" data-detail="images/poster/poster-03-detail.jpg">
+      <div class="photo"><img src="images/poster/poster-03.webp" alt="27 반반커피" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">포스터</span>
+        <h3>27 반반커피</h3>
+        <button class="btn" type="button">자세히 보기</button>
+      </div>
+    </article>
+    <article class="card" data-cat="poster" data-detail="images/poster/poster-04-detail.jpg">
+      <div class="photo"><img src="images/poster/poster-04.webp" alt="27 반반라떼" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">포스터</span>
+        <h3>27 반반라떼</h3>
+        <button class="btn" type="button">자세히 보기</button>
+      </div>
+    </article>
+    <article class="card" data-cat="poster" data-detail="images/poster/poster-05-detail.jpg">
+      <div class="photo"><img src="images/poster/poster-05.webp" alt="27 반반아이스티" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">포스터</span>
+        <h3>27 반반아이스티</h3>
+        <button class="btn" type="button">자세히 보기</button>
+      </div>
+    </article>
+    <article class="card" data-cat="poster" data-detail="images/poster/poster-06-detail.jpg">
+      <div class="photo"><img src="images/poster/poster-06.webp" alt="27 반반에이드" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">포스터</span>
+        <h3>27 반반에이드</h3>
+        <button class="btn" type="button">자세히 보기</button>
+      </div>
+    </article>
+    <article class="card" data-cat="poster" data-detail="images/poster/poster-07-detail.jpg">
+      <div class="photo"><img src="images/poster/poster-07.webp" alt="27 유자" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">포스터</span>
+        <h3>27 유자</h3>
+        <button class="btn" type="button">자세히 보기</button>
+      </div>
+    </article>
+    <article class="card" data-cat="poster" data-detail="images/poster/poster-08-detail.jpg">
+      <div class="photo"><img src="images/poster/poster-08.webp" alt="27 헛개" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">포스터</span>
+        <h3>27 헛개</h3>
+        <button class="btn" type="button">자세히 보기</button>
+      </div>
+    </article>
+    <article class="card" data-cat="poster" data-detail="images/poster/poster-09-detail.jpg">
+      <div class="photo"><img src="images/poster/poster-09.webp" alt="26 DEEP AND MANDARIN" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">포스터</span>
+        <h3>26 DEEP AND MANDARIN</h3>
+        <button class="btn" type="button">자세히 보기</button>
+      </div>
+    </article>
+    <article class="card" data-cat="poster" data-detail="images/poster/poster-10-detail.jpg">
+      <div class="photo"><img src="images/poster/poster-10.webp" alt="시그니처 반반" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">포스터</span>
+        <h3>시그니처 반반</h3>
+        <button class="btn" type="button">자세히 보기</button>
+      </div>
+    </article>
+    <article class="card" data-cat="poster" data-detail="images/poster/poster-11-detail.jpg">
+      <div class="photo"><img src="images/poster/poster-11.webp" alt="딥초코라떼" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">포스터</span>
+        <h3>딥초코라떼</h3>
+        <button class="btn" type="button">자세히 보기</button>
+      </div>
+    </article>
+    <article class="card" data-cat="poster" data-detail="images/poster/poster-12-detail.jpg">
+      <div class="photo"><img src="images/poster/poster-12.webp" alt="숏라떼" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">포스터</span>
+        <h3>숏라떼</h3>
+        <button class="btn" type="button">자세히 보기</button>
+      </div>
+    </article>
+    <article class="card" data-cat="poster" data-detail="images/poster/poster-13-detail.jpg">
+      <div class="photo"><img src="images/poster/poster-13.webp" alt="수퍼크러쉬" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">포스터</span>
+        <h3>수퍼크러쉬</h3>
+        <button class="btn" type="button">자세히 보기</button>
+      </div>
+    </article>
+    <article class="card" data-cat="poster" data-detail="images/poster/poster-14-detail.jpg">
+      <div class="photo"><img src="images/poster/poster-14.webp" alt="쿼드네 딸기밭" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">포스터</span>
+        <h3>쿼드네 딸기밭</h3>
+        <button class="btn" type="button">자세히 보기</button>
+      </div>
+    </article>
+    <article class="card" data-cat="poster" data-detail="images/poster/poster-15-detail.jpg">
+      <div class="photo"><img src="images/poster/poster-15.webp" alt="왁뿌 옵션 추가" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">포스터</span>
+        <h3>왁뿌 옵션 추가</h3>
+        <button class="btn" type="button">자세히 보기</button>
+      </div>
+    </article>
+    <article class="card" data-cat="poster" data-detail="images/poster/poster-16-detail.jpg">
+      <div class="photo"><img src="images/poster/poster-16.webp" alt="크로플" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">포스터</span>
+        <h3>크로플</h3>
+        <button class="btn" type="button">자세히 보기</button>
+      </div>
+    </article>
+    <article class="card" data-cat="poster" data-detail="images/poster/poster-17-detail.jpg">
+      <div class="photo"><img src="images/poster/poster-17.webp" alt="버터떡" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">포스터</span>
+        <h3>버터떡</h3>
+        <button class="btn" type="button">자세히 보기</button>
+      </div>
+    </article>
+    <article class="card" data-cat="poster" data-detail="images/poster/poster-18-detail.jpg">
+      <div class="photo"><img src="images/poster/poster-18.webp" alt="두바이 쫀득쿠키" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">포스터</span>
+        <h3>두바이 쫀득쿠키</h3>
+        <button class="btn" type="button">자세히 보기</button>
+      </div>
+    </article>
+    <article class="card" data-cat="poster" data-detail="images/poster/poster-19-detail.jpg">
+      <div class="photo"><img src="images/poster/poster-19.webp" alt="반반콜강정" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">포스터</span>
+        <h3>반반콜강정</h3>
+        <button class="btn" type="button">자세히 보기</button>
+      </div>
+    </article>
+    <article class="card" data-cat="poster" data-detail="images/poster/poster-20-detail.jpg">
+      <div class="photo"><img src="images/poster/poster-20.webp" alt="양념닭강정" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">포스터</span>
+        <h3>양념닭강정</h3>
+        <button class="btn" type="button">자세히 보기</button>
+      </div>
+    </article>
+    <article class="card" data-cat="poster" data-detail="images/poster/poster-21-detail.jpg">
+      <div class="photo"><img src="images/poster/poster-21.webp" alt="찹쌀떡 4종" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">포스터</span>
+        <h3>찹쌀떡 4종</h3>
+        <button class="btn" type="button">자세히 보기</button>
+      </div>
+    </article>
+    <article class="card" data-cat="poster" data-detail="images/poster/poster-22-detail.jpg">
+      <div class="photo"><img src="images/poster/poster-22.webp" alt="초코찹쌀떡" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">포스터</span>
+        <h3>초코찹쌀떡</h3>
+        <button class="btn" type="button">자세히 보기</button>
+      </div>
+    </article>
+    <article class="card" data-cat="poster" data-detail="images/poster/poster-23-detail.jpg">
+      <div class="photo"><img src="images/poster/poster-23.webp" alt="초코찹쌀떡 2" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">포스터</span>
+        <h3>초코찹쌀떡 2</h3>
+        <button class="btn" type="button">자세히 보기</button>
+      </div>
+    </article>
+    <article class="card" data-cat="poster" data-detail="images/poster/poster-24-detail.jpg">
+      <div class="photo"><img src="images/poster/poster-24.webp" alt="겹겹이 초코찹쌀떡" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">포스터</span>
+        <h3>겹겹이 초코찹쌀떡</h3>
+        <button class="btn" type="button">자세히 보기</button>
+      </div>
+    </article>
+    <article class="card" data-cat="poster" data-detail="images/poster/poster-25-detail.jpg">
+      <div class="photo"><img src="images/poster/poster-25.webp" alt="생딸기 초코찹쌀떡" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">포스터</span>
+        <h3>생딸기 초코찹쌀떡</h3>
+        <button class="btn" type="button">자세히 보기</button>
+      </div>
+    </article>
+    <article class="card" data-cat="poster" data-detail="images/poster/poster-26-detail.jpg">
+      <div class="photo"><img src="images/poster/poster-26.webp" alt="생딸기 요거찹쌀떡" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">포스터</span>
+        <h3>생딸기 요거찹쌀떡</h3>
+        <button class="btn" type="button">자세히 보기</button>
+      </div>
+    </article>
+    <article class="card" data-cat="poster" data-detail="images/poster/poster-27-detail.jpg">
+      <div class="photo"><img src="images/poster/poster-27.webp" alt="생딸기 요거찹쌀떡 2" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">포스터</span>
+        <h3>생딸기 요거찹쌀떡 2</h3>
+        <button class="btn" type="button">자세히 보기</button>
+      </div>
+    </article>
+
+    <!-- ▼ 메뉴판 -->
+    <article class="card" data-cat="menu">
+      <div class="photo"><img src="images/menu/menu-01.webp" alt="27 메뉴배너" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">메뉴판</span>
+        <h3>27 메뉴배너</h3>
+      </div>
+    </article>
+    <article class="card" data-cat="menu">
+      <div class="photo"><img src="images/menu/menu-02.webp" alt="27 메뉴판 (A2, A4)" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">메뉴판</span>
+        <h3>27 메뉴판 (A2, A4)</h3>
+      </div>
+    </article>
+    <article class="card" data-cat="menu">
+      <div class="photo"><img src="images/menu/menu-03.webp" alt="27 메뉴판 (A3)" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">메뉴판</span>
+        <h3>27 메뉴판 (A3)</h3>
+      </div>
+    </article>
+
+    <!-- ▼ 포맥스 -->
+    <article class="card" data-cat="foamex">
+      <div class="photo"><img src="images/foamex/foamex-01.webp" alt="키오스크 부착 - 사용방법" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">포맥스</span>
+        <h3>키오스크 부착 - 사용방법</h3>
+      </div>
+    </article>
+    <article class="card" data-cat="foamex">
+      <div class="photo"><img src="images/foamex/foamex-02.webp" alt="키오스크 부착 - 텀블러 주문" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">포맥스</span>
+        <h3>키오스크 부착 - 텀블러 주문</h3>
+      </div>
+    </article>
+
+    <!-- ▼ 유니폼 -->
+    <article class="card" data-cat="uniform">
+      <div class="photo"><img src="images/uniform/uniform-01.webp" alt="유니폼 상의" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">유니폼</span>
+        <h3>유니폼 상의</h3>
+      </div>
+    </article>
+    <article class="card" data-cat="uniform">
+      <div class="photo"><img src="images/uniform/uniform-02.webp" alt="유니폼 플리스" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">유니폼</span>
+        <h3>유니폼 플리스</h3>
+      </div>
+    </article>
+    <article class="card" data-cat="uniform">
+      <div class="photo"><img src="images/uniform/uniform-03.webp" alt="방수 앞치마" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">유니폼</span>
+        <h3>방수 앞치마</h3>
+      </div>
+    </article>
+    <article class="card" data-cat="uniform">
+      <div class="photo"><img src="images/uniform/uniform-04.webp" alt="헌팅캡" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">유니폼</span>
+        <h3>헌팅캡</h3>
+      </div>
+    </article>
+
+    <!-- ▼ 기타 -->
+    <article class="card" data-cat="etc">
+      <div class="photo"><img src="images/etc/etc-01.webp" alt="머그잔" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">기타</span>
+        <h3>머그잔</h3>
+      </div>
+    </article>
+    <article class="card" data-cat="etc">
+      <div class="photo"><img src="images/etc/etc-02.webp" alt="리유저블컵" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">기타</span>
+        <h3>리유저블컵</h3>
+      </div>
+    </article>
+    <article class="card" data-cat="etc">
+      <div class="photo"><img src="images/etc/etc-03.webp" alt="리유저블컵 베이지" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">기타</span>
+        <h3>리유저블컵 베이지</h3>
+      </div>
+    </article>
+    <article class="card" data-cat="etc">
+      <div class="photo"><img src="images/etc/etc-04.webp" alt="텀블러 블랙" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">기타</span>
+        <h3>텀블러 블랙</h3>
+      </div>
+    </article>
+    <article class="card" data-cat="etc">
+      <div class="photo"><img src="images/etc/etc-05.webp" alt="텀블러 베이지" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">기타</span>
+        <h3>텀블러 베이지</h3>
+      </div>
+    </article>
+    <article class="card" data-cat="etc">
+      <div class="photo"><img src="images/etc/etc-06.webp" alt="텀블러 옐로우" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">기타</span>
+        <h3>텀블러 옐로우</h3>
+      </div>
+    </article>
+
+  </div>
+  <p class="empty-state" id="empty">이 카테고리의 상품을 준비 중입니다.</p>
+</main>
+
+<!-- 푸터 -->
+<footer>
+  <p>주문은 010-7407-2776(쿼드커피 박성학 실장) 으로 연락주세요!</p>
+  <p style="margin-top:18px;font-size:12px;font-weight:400;color:#a9a4a2">© 2027 쿼드커피. All rights reserved.</p>
+</footer>
+
+<!-- 상세 보기 팝업 -->
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="m-title">
+    <div class="sheet-head">
+      <div class="t">
+        <small id="m-cat"></small>
+        <h2 id="m-title"></h2>
+        <p id="m-price"></p>
+      </div>
+      <button class="close" id="m-close" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body" id="m-body"></div>
+  </div>
+</div>
+
+<script>
+  var tabs = document.querySelectorAll('.tab');
+  var cards = document.querySelectorAll('.card');
+  var emptyMsg = document.getElementById('empty');
+
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () {
+      tabs.forEach(function (x) { x.classList.remove('on'); });
+      t.classList.add('on');
+      var c = t.getAttribute('data-cat');
+      var shown = 0;
+      cards.forEach(function (card) {
+        var hide = c !== 'all' && card.getAttribute('data-cat') !== c;
+        card.classList.toggle('hide', hide);
+        if (!hide) shown++;
+      });
+      emptyMsg.classList.toggle('show', shown === 0);
+    });
+  });
+
+  /* 상세 보기: 카드의 data-detail="사진1,사진2,..." 를 순서대로 세로로 보여줌 */
+  var modal = document.getElementById('modal');
+  var body = document.getElementById('m-body');
+  function openModal(card) {
+    var title = card.querySelector('h3').textContent;
+    var price = card.querySelector('.price');
+    document.getElementById('m-cat').textContent = card.querySelector('.cat').textContent;
+    document.getElementById('m-title').textContent = title;
+    document.getElementById('m-price').textContent = price ? price.textContent : '';
+    body.innerHTML = '';
+    var list = (card.getAttribute('data-detail') || '').split(',');
+    var n = 0;
+    list.forEach(function (src) {
+      src = src.trim();
+      if (!src) return;
+      var img = document.createElement('img');
+      img.src = src;
+      img.alt = title + ' 상세 이미지';
+      body.appendChild(img);
+      n++;
+    });
+    if (!n) body.innerHTML = '<div class="empty">상세 이미지를 준비 중입니다.</div>';
+    body.scrollTop = 0;
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal() {
+    modal.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  cards.forEach(function (card) {
+    var btn = card.querySelector('.btn');
+    if (btn) btn.addEventListener('click', function () { openModal(card); });
+    var photo = card.querySelector('.photo');
+    if (card.hasAttribute('data-detail')) photo.addEventListener('click', function () { openModal(card); });
+  });
+  document.getElementById('m-close').addEventListener('click', closeModal);
+  modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+</script>
+
+</body>
+</html>
