@@ -32,8 +32,8 @@
   .empty-state.show { display:block; }
 
   /* 상품 사진 (600x600 투명 배경 WebP) */
-  .photo { aspect-ratio:1/1; background:#f3f0e6; }
-  .photo img { display:block; width:100%; height:100%; object-fit:contain; }
+  .photo { aspect-ratio:1/1; background:#f3f0e6; position:relative; overflow:hidden; }
+  .photo img { position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:contain; }
   .card[data-detail] .photo { cursor:pointer; }
 
   .info { padding:14px 14px 18px; display:flex; flex-direction:column; gap:6px; flex:1; }
@@ -56,6 +56,7 @@
   .sheet-body { overflow-y:auto; background:#fff; }
   .sheet-body img { display:block; width:100%; height:auto; }
   .sheet-body.tall { background:#f3f0e6; padding:16px 0; text-align:center; }
+  .sheet-body img.small { width:auto; max-width:100%; margin:0 auto; }
   .sheet-body img.tall { width:min(100%,520px); height:auto; margin:0 auto; }
   .sheet-body img.tall.lowres { width:auto; max-width:100%; height:min(calc(92vh - 140px), 900px); object-fit:contain; }
   .sheet-body .empty { padding:60px 20px; text-align:center; color:#a9a4a2; font-weight:700; }
@@ -403,25 +404,28 @@
     </article>
 
     <!-- ▼ 메뉴판 -->
-    <article class="card" data-cat="menu">
+    <article class="card" data-cat="menu" data-detail="images/menu/menu-01-detail.jpg">
       <div class="photo"><img src="images/menu/menu-01.webp" alt="27 메뉴배너" width="600" height="600" loading="lazy" decoding="async"></div>
       <div class="info">
         <span class="cat">메뉴판</span>
         <h3>27 메뉴배너</h3>
+        <button class="btn" type="button">자세히 보기</button>
       </div>
     </article>
-    <article class="card" data-cat="menu">
+    <article class="card" data-cat="menu" data-detail="images/menu/menu-02-detail.jpg">
       <div class="photo"><img src="images/menu/menu-02.webp" alt="27 메뉴판 (A2, A4)" width="600" height="600" loading="lazy" decoding="async"></div>
       <div class="info">
         <span class="cat">메뉴판</span>
         <h3>27 메뉴판 (A2, A4)</h3>
+        <button class="btn" type="button">자세히 보기</button>
       </div>
     </article>
-    <article class="card" data-cat="menu">
+    <article class="card" data-cat="menu" data-detail="images/menu/menu-03-detail.jpg">
       <div class="photo"><img src="images/menu/menu-03.webp" alt="27 메뉴판 (A3)" width="600" height="600" loading="lazy" decoding="async"></div>
       <div class="info">
         <span class="cat">메뉴판</span>
         <h3>27 메뉴판 (A3)</h3>
+        <button class="btn" type="button">자세히 보기</button>
       </div>
     </article>
 
@@ -438,6 +442,54 @@
       <div class="info">
         <span class="cat">포맥스</span>
         <h3>키오스크 부착 - 텀블러 주문</h3>
+      </div>
+    </article>
+    <article class="card" data-cat="foamex" data-detail="images/foamex/foamex-03-detail.webp">
+      <div class="photo"><img src="images/foamex/foamex-03.webp" alt="디저트 POP - 모카번" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">포맥스</span>
+        <h3>디저트 POP - 모카번</h3>
+        <button class="btn" type="button">자세히 보기</button>
+      </div>
+    </article>
+    <article class="card" data-cat="foamex" data-detail="images/foamex/foamex-04-detail.webp">
+      <div class="photo"><img src="images/foamex/foamex-04.webp" alt="디저트 POP - 미니 붕어빵" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">포맥스</span>
+        <h3>디저트 POP - 미니 붕어빵</h3>
+        <button class="btn" type="button">자세히 보기</button>
+      </div>
+    </article>
+    <article class="card" data-cat="foamex" data-detail="images/foamex/foamex-05-detail.webp">
+      <div class="photo"><img src="images/foamex/foamex-05.webp" alt="디저트 POP - 미니 오믈렛" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">포맥스</span>
+        <h3>디저트 POP - 미니 오믈렛</h3>
+        <button class="btn" type="button">자세히 보기</button>
+      </div>
+    </article>
+    <article class="card" data-cat="foamex" data-detail="images/foamex/foamex-06-detail.webp">
+      <div class="photo"><img src="images/foamex/foamex-06.webp" alt="디저트 POP - 소금빵" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">포맥스</span>
+        <h3>디저트 POP - 소금빵</h3>
+        <button class="btn" type="button">자세히 보기</button>
+      </div>
+    </article>
+    <article class="card" data-cat="foamex" data-detail="images/foamex/foamex-07-detail.webp">
+      <div class="photo"><img src="images/foamex/foamex-07.webp" alt="디저트 POP - 플레인 베이글" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">포맥스</span>
+        <h3>디저트 POP - 플레인 베이글</h3>
+        <button class="btn" type="button">자세히 보기</button>
+      </div>
+    </article>
+    <article class="card" data-cat="foamex" data-detail="images/foamex/foamex-08-detail.webp">
+      <div class="photo"><img src="images/foamex/foamex-08.webp" alt="디저트 POP - 페스츄리호두과자" width="600" height="600" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <span class="cat">포맥스</span>
+        <h3>디저트 POP - 페스츄리호두과자</h3>
+        <button class="btn" type="button">자세히 보기</button>
       </div>
     </article>
 
@@ -580,6 +632,7 @@
       img.src = src;
       img.alt = title + ' 상세 이미지';
       img.addEventListener('load', function () {
+        if (img.naturalWidth < 700 && img.naturalHeight / img.naturalWidth <= 1.8) img.classList.add('small');
         if (img.naturalHeight / img.naturalWidth > 1.8) {
           img.classList.add('tall'); body.classList.add('tall');
           if (img.naturalWidth < 500) img.classList.add('lowres');
