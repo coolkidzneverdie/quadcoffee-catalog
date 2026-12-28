@@ -55,6 +55,9 @@
   .close { flex:none; width:38px; height:38px; border:0; border-radius:50%; background:var(--dark); color:var(--yellow); font-size:20px; line-height:1; cursor:pointer; }
   .sheet-body { overflow-y:auto; background:#fff; }
   .sheet-body img { display:block; width:100%; height:auto; }
+  .sheet-body.tall { background:#f3f0e6; padding:16px 0; text-align:center; }
+  .sheet-body img.tall { width:min(100%,520px); height:auto; margin:0 auto; }
+  .sheet-body img.tall.lowres { width:auto; max-width:100%; height:min(calc(92vh - 140px), 900px); object-fit:contain; }
   .sheet-body .empty { padding:60px 20px; text-align:center; color:#a9a4a2; font-weight:700; }
 
   footer { background:var(--dark); color:var(--yellow); text-align:center; font-size:clamp(15px,3vw,18px); font-weight:800; padding:32px 20px; margin-top:36px; }
@@ -92,81 +95,92 @@
   <div class="grid">
 
     <!-- ▼ 배너 -->
-    <article class="card" data-cat="banner">
+    <article class="card" data-cat="banner" data-detail="images/banner/banner-01-detail.jpg">
       <div class="photo"><img src="images/banner/banner-01.webp" alt="1리터 쿼드사이즈" width="600" height="600" loading="lazy" decoding="async"></div>
       <div class="info">
         <span class="cat">배너</span>
         <h3>1리터 쿼드사이즈</h3>
+        <button class="btn" type="button">자세히 보기</button>
       </div>
     </article>
-    <article class="card" data-cat="banner">
+    <article class="card" data-cat="banner" data-detail="images/banner/banner-02-detail.jpg">
       <div class="photo"><img src="images/banner/banner-02.webp" alt="아메리카노 배너 01" width="600" height="600" loading="lazy" decoding="async"></div>
       <div class="info">
         <span class="cat">배너</span>
         <h3>아메리카노 배너 01</h3>
+        <button class="btn" type="button">자세히 보기</button>
       </div>
     </article>
-    <article class="card" data-cat="banner">
+    <article class="card" data-cat="banner" data-detail="images/banner/banner-03-detail.jpg">
       <div class="photo"><img src="images/banner/banner-03.webp" alt="아메리카노 배너 01-1" width="600" height="600" loading="lazy" decoding="async"></div>
       <div class="info">
         <span class="cat">배너</span>
         <h3>아메리카노 배너 01-1</h3>
+        <button class="btn" type="button">자세히 보기</button>
       </div>
     </article>
-    <article class="card" data-cat="banner">
+    <article class="card" data-cat="banner" data-detail="images/banner/banner-04-detail.jpg">
       <div class="photo"><img src="images/banner/banner-04.webp" alt="아메리카노 배너 02" width="600" height="600" loading="lazy" decoding="async"></div>
       <div class="info">
         <span class="cat">배너</span>
         <h3>아메리카노 배너 02</h3>
+        <button class="btn" type="button">자세히 보기</button>
       </div>
     </article>
-    <article class="card" data-cat="banner">
+    <article class="card" data-cat="banner" data-detail="images/banner/banner-05-detail.jpg">
       <div class="photo"><img src="images/banner/banner-05.webp" alt="일반 배너 01" width="600" height="600" loading="lazy" decoding="async"></div>
       <div class="info">
         <span class="cat">배너</span>
         <h3>일반 배너 01</h3>
+        <button class="btn" type="button">자세히 보기</button>
       </div>
     </article>
-    <article class="card" data-cat="banner">
+    <article class="card" data-cat="banner" data-detail="images/banner/banner-06-detail.jpg">
       <div class="photo"><img src="images/banner/banner-06.webp" alt="일반 배너 01-1" width="600" height="600" loading="lazy" decoding="async"></div>
       <div class="info">
         <span class="cat">배너</span>
         <h3>일반 배너 01-1</h3>
+        <button class="btn" type="button">자세히 보기</button>
       </div>
     </article>
-    <article class="card" data-cat="banner">
+    <article class="card" data-cat="banner" data-detail="images/banner/banner-07-detail.jpg">
       <div class="photo"><img src="images/banner/banner-07.webp" alt="시그니처 반반" width="600" height="600" loading="lazy" decoding="async"></div>
       <div class="info">
         <span class="cat">배너</span>
         <h3>시그니처 반반</h3>
+        <button class="btn" type="button">자세히 보기</button>
       </div>
     </article>
-    <article class="card" data-cat="banner">
+    <article class="card" data-cat="banner" data-detail="images/banner/banner-08-detail.jpg">
       <div class="photo"><img src="images/banner/banner-08.webp" alt="크로플" width="600" height="600" loading="lazy" decoding="async"></div>
       <div class="info">
         <span class="cat">배너</span>
         <h3>크로플</h3>
+        <button class="btn" type="button">자세히 보기</button>
       </div>
     </article>
-    <article class="card" data-cat="banner">
+    <article class="card" data-cat="banner" data-detail="images/banner/banner-09-detail.jpg">
       <div class="photo"><img src="images/banner/banner-09.webp" alt="크로플 02" width="600" height="600" loading="lazy" decoding="async"></div>
       <div class="info">
         <span class="cat">배너</span>
         <h3>크로플 02</h3>
+        <button class="btn" type="button">자세히 보기</button>
       </div>
     </article>
-    <article class="card" data-cat="banner">
+    <article class="card" data-cat="banner" data-detail="images/banner/banner-10-detail.jpg">
       <div class="photo"><img src="images/banner/banner-10.webp" alt="2분할 크로플 · 숏라떼" width="600" height="600" loading="lazy" decoding="async"></div>
       <div class="info">
         <span class="cat">배너</span>
         <h3>2분할 크로플 · 숏라떼</h3>
+        <button class="btn" type="button">자세히 보기</button>
       </div>
     </article>
-    <article class="card" data-cat="banner">
+    <article class="card" data-cat="banner" data-detail="images/banner/banner-11-detail.jpg">
       <div class="photo"><img src="images/banner/banner-11.webp" alt="쫀득 디저트 모음" width="600" height="600" loading="lazy" decoding="async"></div>
       <div class="info">
         <span class="cat">배너</span>
         <h3>쫀득 디저트 모음</h3>
+        <button class="btn" type="button">자세히 보기</button>
       </div>
     </article>
 
@@ -556,6 +570,7 @@
     document.getElementById('m-title').textContent = title;
     document.getElementById('m-price').textContent = price ? price.textContent : '';
     body.innerHTML = '';
+    body.classList.remove('tall');
     var list = (card.getAttribute('data-detail') || '').split(',');
     var n = 0;
     list.forEach(function (src) {
@@ -564,6 +579,12 @@
       var img = document.createElement('img');
       img.src = src;
       img.alt = title + ' 상세 이미지';
+      img.addEventListener('load', function () {
+        if (img.naturalHeight / img.naturalWidth > 1.8) {
+          img.classList.add('tall'); body.classList.add('tall');
+          if (img.naturalWidth < 500) img.classList.add('lowres');
+        }
+      });
       body.appendChild(img);
       n++;
     });
